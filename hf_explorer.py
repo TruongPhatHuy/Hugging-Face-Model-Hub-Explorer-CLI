@@ -6,6 +6,7 @@ def main():
     models = fetch_models()
     framework_stats = analyze_frameworks(models=models)
     display_report(models=models, framework_stats=framework_stats)
+    save_report(models=models)
 
 def fetch_models():
     if len(sys.argv) != 2:
@@ -39,8 +40,16 @@ def analyze_frameworks(models):
                 framework_stats[frame] += 1
     return framework_stats
 
-def save_report():
-    ...
+def save_report(models, filename="hf_report.json"):
+    report = []
+    for m in models[:5]:
+        report.append({"id": m.get('id'), "downloads": m.get('downloads') or 0, "likes": m.get('likes') or 0, "pipeline_tag": m.get('pipeline_tag') or 'unknown', "tags": m.get('tags') or 'unknown'})
+    try:
+        with open(filename, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+            print("Saved file successfully!")
+    except OSError as e:
+        sys.exit(f"OSError: {e}")
 
 def display_report(models, framework_stats):
     for m in models[:5]:
@@ -48,12 +57,12 @@ def display_report(models, framework_stats):
         print(f"Model ID: {m.get('id')}")
         print(f"Downloads: {m.get('downloads') or 0 :,}")
         print(f"Likes: {m.get('likes') or 0 :,}")
-        print(f"Pineline tag: {m.get('pipeline_tag') or 'unknown'}")
+        print(f"Pipeline tag: {m.get('pipeline_tag') or 'unknown'}")
         print(f"Tags: {m.get('tags') or 'unknown'}")
         print("-"*50)
 
     print("-"*50)
-    print("Top 5 Framework:")
+    print("Framework Distribution (Top 20 models):")
     for i, (frame, count) in enumerate(sorted(framework_stats.items(), key= lambda item: item[1], reverse = True), start=1):
         print(f"{i}. {frame}: {count}")
     print("-"*50)
